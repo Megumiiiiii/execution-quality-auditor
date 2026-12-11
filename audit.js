@@ -76,6 +76,9 @@ function printAudit(r) {
   console.log(`Fills measured       ${r.summary.fills} of ${r.trades.fetched} (${r.trades.coveragePct}% coverage)`);
   console.log(`Swapped volume       ${usdExact(r.trades.volumeUsd)}`);
   console.log(`Net hidden cost      ${usdExact(r.summary.hiddenCostUsd)}  (${bps(r.summary.weightedBps)} of volume)`);
+  console.log(
+    `Per-fill average     ${bps(r.summary.simpleAvgBps)} simple vs ${bps(r.summary.weightedBps)} weighted; largest fill ${r.summary.maxFillSharePct}% of volume${r.summary.maxFillSharePct > 30 ? '  ⚠ concentration' : ''}`,
+  );
   console.log(`Abs. deviation       ${usdExact(r.summary.absoluteDeviationUsd)}`);
   console.log(`Fills above ref      ${r.summary.costlySharePct}%   median |gap| ${bps(r.summary.medianAbsBps)}`);
   console.log('');
@@ -97,10 +100,10 @@ function printScreen(s) {
   console.log('');
   console.log(`POOL SCREENING — ${s.count} pools · filters: reserve ≥ $${s.filters.reserve_in_usd_min}, 24h vol ≥ $${s.filters.h24_volume_usd_min}, age ≥ ${s.filters.pool_created_hour_min}h, tx ≥ ${s.filters.tx_count_min}, ${s.filters.checks}`);
   console.log('─'.repeat(96));
-  console.log(`  ${'DECISION'.padEnd(9)} ${'SCORE'.padStart(5)}  ${'PAIR'.padEnd(24)} ${'RESERVE'.padStart(10)} ${'24H VOL'.padStart(10)} ${'6H'.padStart(8)} ${'GT'.padStart(5)} ${'TOP10'.padStart(7)} ${'COST'.padStart(7)}`);
+  console.log(`  ${'DECISION'.padEnd(9)} ${'SCORE'.padStart(5)}  ${'PAIR'.padEnd(24)} ${'RESERVE'.padStart(10)} ${'24H VOL'.padStart(10)} ${'6H'.padStart(8)} ${'GT'.padStart(5)} ${'TOP10'.padStart(7)} ${'EX-LP'.padStart(7)} ${'COST'.padStart(7)}`);
   for (const r of s.rows) {
     console.log(
-      `  ${r.decision.padEnd(9)} ${String(r.score).padStart(5)}  ${String(r.name).slice(0, 24).padEnd(24)} ${usd(r.reserveUsd).padStart(10)} ${usd(r.volume24hUsd).padStart(10)} ${pct(r.change6h).padStart(8)} ${String(r.gtScore ?? '—').padStart(5)} ${(r.top10Pct == null ? '—' : `${r.top10Pct}%`).padStart(7)} ${(r.estimatedRoundTripBps == null ? '—' : `${r.estimatedRoundTripBps.toFixed(0)}bp`).padStart(7)}`,
+      `  ${r.decision.padEnd(9)} ${String(r.score).padStart(5)}  ${String(r.name).slice(0, 24).padEnd(24)} ${usd(r.reserveUsd).padStart(10)} ${usd(r.volume24hUsd).padStart(10)} ${pct(r.change6h).padStart(8)} ${String(r.gtScore ?? '—').padStart(5)} ${(r.top10Pct == null ? '—' : `${r.top10Pct}%`).padStart(7)} ${(r.top10ExLpPct == null ? '—' : `${r.top10ExLpPct}%`).padStart(7)} ${(r.estimatedRoundTripBps == null ? '—' : `${r.estimatedRoundTripBps.toFixed(0)}bp`).padStart(7)}`,
     );
   }
   console.log('');
@@ -169,10 +172,24 @@ Env:
     const every = parseInterval(args.interval);
     console.log(`Loop mode: screening every ${args.interval} (${every} ms). Ctrl+C to stop.`);
     let stop = false;
-    process.on('SIGINT', () => {
+    let sleepTimer = null;
+    let sleepResolve = null;
+    const onSignal = () => {
+      if (stop) return;
       stop = true;
       console.log('\nStopping after current pass…');
-    });
+      if (sleepTimer) {
+        clearTimeout(sleepTimer);
+        sleepTimer = null;
+      }
+      if (sleepResolve) {
+        const resolve = sleepResolve;
+        sleepResolve = null;
+        resolve();
+      }
+    };
+    process.on('SIGINT', onSignal);
+    process.on('SIGTERM', onSignal);
     while (!stop) {
       const started = Date.now();
       try {
@@ -183,8 +200,18 @@ Env:
       if (stop) break;
       const wait = Math.max(1000, every - (Date.now() - started));
       console.log(`Next pass in ${Math.round(wait / 1000)}s`);
-      await new Promise((r) => setTimeout(r, wait));
+      // Interruptible sleep: SIGINT clears the timer and resolves immediately.
+      await new Promise((resolve) => {
+        sleepResolve = resolve;
+        sleepTimer = setTimeout(() => {
+          sleepTimer = null;
+          sleepResolve = null;
+          resolve();
+        }, wait);
+      });
     }
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
   }
 }
 

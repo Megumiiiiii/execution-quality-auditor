@@ -143,15 +143,25 @@ signal that the market moved, not that the wallet was overcharged. The demo wall
 the pool base token, fills with no candle within 300 s, and CoinGecko-flagged `is_anomalous`
 trades.
 
+**Weighted vs per-fill average.** The headline `bps` is dollar-weighted (`net cost / volume`),
+which is the right number for the total bill but is dominated by the largest swap. Every audit
+also reports the unweighted per-fill average and the largest fill's share of volume, with a
+`Concentration warning` reason when one fill exceeds 30% of volume.
+
 ### Pool-level cost estimate (screening only)
 
 The megafilter payload has no fee tier, so pool cost is an explicit estimate for a fixed
 notional `N` (default $1,000) on reserve `R`:
 
 ```
-impact_bps    = 2N / (R + N) × 10,000        # constant-product round trip
+impact_bps    = 4N / (R + 2N) × 10,000        # constant-product round trip
 round_trip_bps = 2 × assumed_fee_bps + impact_bps
 ```
+
+`reserve_in_usd` is two-sided TVL, so one side is `R/2`: the one-way impact of an `N` swap is
+`2N / (R + 2N)`, and a round trip (out and back) is twice that, `4N / (R + 2N)`. Worked
+example: `N = $1,000`, `R = $50,000` → impact `4,000 / 52,000 = 7.69% = 769 bps`, plus
+`2 × 30 bps` fee = **829 bps** round trip.
 
 `assumed_fee_bps = 30` per side is in `config.json` and shown in every reason string. This is
 labelled **est.** everywhere; only the wallet audit measures real fills.
@@ -170,7 +180,7 @@ labelled **est.** everywhere; only the wallet audit measures real fills.
 Decision: `score ≥ 70 → BUY`, `≥ 45 → WATCH`, otherwise `AVOID`.
 Hard gates **force AVOID regardless of score**:
 
-- top-10 holders > 60% of supply
+- top-10 holders > 60% of supply (LP/vault addresses excluded — both the raw and ex-LP shares are shown)
 - mint authority or freeze authority enabled (stable/wrapped exempt)
 - pool reserve < $50,000
 - pool age < 24 h

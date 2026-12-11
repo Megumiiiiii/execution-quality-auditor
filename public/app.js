@@ -214,6 +214,9 @@ function renderPools(data) {
         `<span class="chip">6h ${pct(p.change6h)}</span>`,
         `<span class="chip">GT ${p.gtScore ?? '—'}</span>`,
         p.top10Pct != null ? `<span class="chip ${p.top10Pct > 60 ? 'risk' : ''}">top-10 ${p.top10Pct}%</span>` : '',
+        p.top10ExLpPct != null && p.top10ExLpPct !== p.top10Pct
+          ? `<span class="chip ${p.top10ExLpPct > 60 ? 'risk' : ''}">top-10 ex-LP ${p.top10ExLpPct}%</span>`
+          : '',
         `<span class="chip">est. round trip ${p.estimatedRoundTripBps ?? '—'} bps</span>`,
         `<span class="chip">age ${p.poolAgeHours != null ? Math.round(p.poolAgeHours / 24) + 'd' : '—'}</span>`,
       ].join('');

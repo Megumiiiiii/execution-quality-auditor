@@ -128,6 +128,11 @@ states the exact share and limit.
 
 ## 4. Pool screening (`--screen`) — full CLI output
 
+> **Historical transcript.** Recorded before the round-trip impact fix (`4N/(R+2N)`, see
+> `FIXES.md`): the `COST` column and `est. round trip` figures below are roughly half the
+> current estimate on the price-impact component, and the table predates verdict-tier
+> sorting and the ex-LP holder split. Current before/after numbers live in `FIXES.md`.
+
 ```
 $ node audit.js --screen
 POOL SCREENING — 8 pools · filters: reserve ≥ $50000, 24h vol ≥ $100000, age ≥ 24h, tx ≥ 500, good_gt_score
