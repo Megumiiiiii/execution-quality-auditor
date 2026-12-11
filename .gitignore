@@ -1,0 +1,10 @@
+.env
+node_modules/
+npm-debug.log*
+
+# generated at runtime
+data/cache/
+data/last-audit.json
+data/last-screen.json
+logs/
+decisions.jsonl

@@ -1,0 +1,98 @@
+{
+  "api": {
+    "base_url": "https://pro-api.coingecko.com/api/v3",
+    "network": "solana",
+    "min_interval_ms": 150,
+    "timeout_ms": 25000
+  },
+  "screening": {
+    "reserve_in_usd_min": 50000,
+    "h24_volume_usd_min": 100000,
+    "pool_created_hour_min": 24,
+    "tx_count_min": 500,
+    "checks": "good_gt_score",
+    "sort": "h6_trending",
+    "include": "base_token",
+    "pool_limit": 8,
+    "notional_usd": 1000,
+    "assumed_fee_bps_per_side": 30
+  },
+  "audit": {
+    "max_trades": 100,
+    "min_trade_usd": 1,
+    "ohlcv_limit": 1000,
+    "max_ohlcv_pages": 4,
+    "max_ref_age_seconds": 300,
+    "max_holdings": 6
+  },
+  "gates": {
+    "top10_max_pct": 60,
+    "min_gt_score": 45,
+    "min_reserve_usd": 50000,
+    "min_pool_age_hours": 24,
+    "max_roundtrip_cost_bps": 250
+  },
+  "scoring": {
+    "weights": {
+      "pool": {
+        "safety": 40,
+        "momentum": 20,
+        "liquidity": 25,
+        "cost": 15
+      },
+      "wallet": {
+        "safety": 35,
+        "cost": 35,
+        "liquidity": 20,
+        "momentum": 10
+      }
+    },
+    "buy_at": 70,
+    "watch_at": 45,
+    "cost_good_bps": 25,
+    "cost_bad_bps": 300,
+    "liquidity_floor_usd": 50000,
+    "liquidity_full_usd": 2000000
+  },
+  "wallet": {
+    "avoid_cost_bps": 120,
+    "avoid_risky_value_share": 0.2,
+    "safety_exempt": {
+      "note": "Stablecoins and wrapped native assets have protocol-controlled mint/freeze keys; the authority gate is not meaningful for them.",
+      "coingecko_coin_ids": [
+        "usd-coin",
+        "tether",
+        "usds",
+        "usdg",
+        "wrapped-solana",
+        "solana",
+        "weth",
+        "wrapped-bitcoin",
+        "wrapped-ether"
+      ],
+      "symbols": [
+        "USDC",
+        "USDT",
+        "USDS",
+        "USDG",
+        "SOL",
+        "WSOL",
+        "WETH",
+        "WBTC"
+      ]
+    }
+  },
+  "alerts": {
+    "on": [
+      "BUY"
+    ],
+    "require_env": [
+      "TELEGRAM_BOT_TOKEN",
+      "TELEGRAM_CHAT_ID"
+    ]
+  },
+  "server": {
+    "port": 4180
+  },
+  "demo_wallet": "JD25qVdtd65FoiXNmR89JjmoJdYk9sjYQeSTZAALFiMy"
+}

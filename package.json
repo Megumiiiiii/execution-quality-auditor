@@ -1,0 +1,17 @@
+{
+  "name": "execution-quality-auditor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Audit hidden execution costs of Solana swaps and screen pools for risk, using CoinGecko Onchain data.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "audit": "node audit.js --once",
+    "screen": "node audit.js --screen",
+    "loop": "node audit.js --loop --interval 15m",
+    "server": "node server.js",
+    "start": "node server.js"
+  }
+}

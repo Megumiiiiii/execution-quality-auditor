@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Execution Quality Auditor — Solana hidden costs</title>
+<meta name="description" content="Measure the real cost of Solana swaps against pool reference prices, and screen trending pools for holder, authority and liquidity risk." />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Execution Quality Auditor</span>
+    </div>
+    <span class="tag">Solana · CoinGecko Onchain</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Hidden cost audit</p>
+    <h1>What did your swaps actually cost?</h1>
+    <p class="lede">
+      Most screeners show you a score. This one prices every fill against the pool's own
+      1-minute reference and reports the gap in dollars and basis points — then gates the
+      pools behind it on holders, mint authority and liquidity.
+    </p>
+  </section>
+
+  <section class="card search-card">
+    <label for="wallet">Solana wallet</label>
+    <div class="search-row">
+      <input id="wallet" spellcheck="false" autocomplete="off" placeholder="Paste a Solana address" />
+      <button id="auditBtn" type="button">Audit wallet</button>
+    </div>
+    <p class="hint" id="walletHint">Any wallet with recent swaps. Data: last 100 fills from GeckoTerminal.</p>
+  </section>
+
+  <section id="auditSection" class="stack hidden" aria-live="polite">
+    <article class="card verdict-card" id="verdictCard"></article>
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2>Fills</h2>
+          <p class="sub" id="fillsMeta"></p>
+        </div>
+        <span class="pill neutral" id="coveragePill"></span>
+      </div>
+      <div id="fillsList" class="rows"></div>
+      <p class="method" id="methodNote"></p>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2>Holdings risk</h2>
+          <p class="sub">Top holdings by value, with the safety gates applied</p>
+        </div>
+      </div>
+      <div id="holdingsList" class="rows"></div>
+    </article>
+  </section>
+
+  <section class="stack" id="poolsSection">
+    <div class="section-head">
+      <div>
+        <h2>Risky pool screen</h2>
+        <p class="sub" id="screenSub">Trending Solana pools that pass liquidity and age filters.</p>
+      </div>
+      <button class="ghost" id="screenBtn" type="button">Run screening</button>
+    </div>
+    <div id="screenNote" class="notice hidden"></div>
+    <div id="poolsList" class="stack-tight"></div>
+  </section>
+
+  <section class="stack" id="logSection">
+    <div class="section-head">
+      <div>
+        <h2>Decision log</h2>
+        <p class="sub">Append-only trail. Every verdict is reproducible from the numbers in its reasons.</p>
+      </div>
+      <span class="pill neutral" id="logCount"></span>
+    </div>
+    <div id="logList" class="stack-tight"></div>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p class="attr">
+    Data provided by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko</a> ·
+    On-chain data provided by <a href="https://www.geckoterminal.com/" rel="noopener">GeckoTerminal</a>
+  </p>
+  <p class="disclaimer">
+    Reference build, not financial advice. BUY / WATCH / AVOID are computed by this project's own
+    scoring code from CoinGecko data — they are not CoinGecko fields or ratings. Execution gaps are
+    measured against 1-minute pool candles and include fees, spread and price impact; they are not
+    realized PnL.
+  </p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
