@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execution Quality Auditor — what did your Solana swaps actually cost?</title>
+<meta name="description" content="Audit the hidden cost of Solana swaps: every fill priced against the pool's reference, in dollars and basis points, with hard safety gates that override the score.">
+<meta property="og:title" content="Execution Quality Auditor">
+<meta property="og:description" content="What did your Solana swaps actually cost? Measured, not assumed.">
+<meta property="og:image" content="shot-hero.png">
+<style>
+  :root {
+    --ink: #0B0D10; --muted: #5C6672; --line: #E4E7EB; --bg: #F7F8FA;
+    --card: #FFFFFF; --good: #0F7B4F; --bad: #B42318; --warn: #B54708;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  nav { border-bottom: 1px solid var(--line); background: #fff; }
+  nav .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+  .mark { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); }
+  nav b { font-size: 15px; letter-spacing: -.01em; }
+  nav .src { margin-left: auto; font-size: 12px; color: var(--muted); }
+  header { padding: 64px 0 32px; }
+  .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: clamp(30px, 5.4vw, 52px); line-height: 1.06; letter-spacing: -.03em; margin: 14px 0 18px; }
+  header p { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 0 26px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { text-decoration: none; font-weight: 600; font-size: 15px; padding: 13px 22px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); background: #fff; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .shot { width: 100%; display: block; border-radius: 18px; border: 1px solid var(--line); background: #fff; box-shadow: 0 18px 50px rgba(11,13,16,.10); }
+  section { padding: 44px 0; }
+  h2 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 10px; }
+  .lede { color: var(--muted); margin: 0 0 26px; max-width: 720px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .kpi .n { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .kpi .l { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.steps li { position: relative; padding: 0 0 22px 52px; }
+  ol.steps li::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 0; top: 2px; width: 32px; height: 32px; border-radius: 10px;
+    background: #EEF1F4; color: var(--ink); font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps b { display: block; margin-bottom: 2px; }
+  ol.steps span { color: var(--muted); font-size: 15px; }
+  .note { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+  .note ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #EEF1F4; padding: 2px 6px; border-radius: 6px; }
+  pre { background: #0B0D10; color: #E8EDF2; padding: 18px 20px; border-radius: 14px; overflow-x: auto; font-size: 13px; }
+  footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 28px 0 60px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--ink); }
+  @media (max-width: 820px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<nav><div class="wrap"><div class="mark"></div><b>Execution Quality Auditor</b><span class="src">Solana · CoinGecko Onchain</span></div></nav>
+
+<header class="wrap">
+  <div class="eyebrow">Hidden cost audit</div>
+  <h1>What did your swaps<br>actually cost?</h1>
+  <p>Screeners rank tokens. This audits <em>you</em>: every fill priced against the pool's own
+     reference, the gap reported in dollars and basis points, then hard safety gates that override
+     the score when a pool is not worth touching.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/Megumiiiiii/execution-quality-auditor">Get the code</a>
+    <a class="btn" href="#how">How it works</a>
+  </div>
+</header>
+
+<div class="wrap"><img class="shot" src="shot-hero.png" alt="Audit result: AVOID verdict with score, gate banner, sub-score bars and decision log"></div>
+
+<section class="wrap">
+  <h2>One real run, not a mockup</h2>
+  <p class="lede">Wallet with 100 recent fills: 85 priced, the rest excluded and counted. Numbers below
+     come straight from the audit output.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n">$12.06</div><div class="l">net hidden cost · +0.4 bps</div></div>
+    <div class="kpi"><div class="n">$298.9k</div><div class="l">swapped volume</div></div>
+    <div class="kpi"><div class="n">85 / 100</div><div class="l">fills priced</div></div>
+    <div class="kpi"><div class="n">18 bps</div><div class="l">median |gap| per fill</div></div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <h2>How it works</h2>
+  <div class="grid2">
+    <ol class="steps">
+      <li><b>Measure the fills</b><span>Each swap is compared to the pool's last 1-minute close <em>before</em> the fill — no look-ahead — and reported in USD and bps, plus a volume-weighted aggregate.</span></li>
+      <li><b>Gate the pools</b><span>Top-10 holder concentration, live mint/freeze authority, reserve and pool age. A failed gate forces AVOID even when the score is high.</span></li>
+      <li><b>Leave a trail</b><span>Every decision appends to <code>decisions.jsonl</code> with its parts, rule and numeric reasons, so any verdict can be re-derived later.</span></li>
+    </ol>
+    <div class="note">
+      <b>Verdict logic, in the open</b>
+      <ul>
+        <li>Score = 35% safety · 35% cost · 20% liquidity · 10% momentum</li>
+        <li>BUY ≥ 70, WATCH ≥ 45, otherwise AVOID</li>
+        <li>Hard gates override: top-10 &gt; 60%, live mint/freeze authority, reserve &lt; $50k, pool &lt; 24h, GT score &lt; 45, est. round-trip cost &gt; 250 bps</li>
+        <li>Pool cost from the screener is an <em>estimate</em> (no fee tier in the payload); only the wallet audit measures real fills</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="grid2">
+    <img class="shot" src="shot-log.png" alt="Decision log with numeric reasons for every finding">
+    <img class="shot" src="shot-fills.png" alt="Fills table: value, gap and cost per fill, expandable to the reference price">
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Run it yourself</h2>
+  <pre>git clone https://github.com/Megumiiiiii/execution-quality-auditor.git
+cd execution-quality-auditor
+cp .env.example .env      # COINGECKO_API_KEY
+node server.js            # http://127.0.0.1:4180
+node audit.js --once --wallet &lt;address&gt;
+node audit.js --screen    # screen pools, append to decisions.jsonl</pre>
+  <p class="lede">Read-only and paper: it never signs, swaps or moves funds. Reference build, not
+     financial advice — scores and verdicts are computed by this code, not returned by CoinGecko.</p>
+</section>
+
+<footer><div class="wrap">
+  Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a> · on-chain data by
+  <a href="https://www.geckoterminal.com/">GeckoTerminal</a> · built for the Long Tail hackathon
+  (Trading &amp; Financial Markets).
+</div></footer>
+</body>
+</html>

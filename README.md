@@ -10,6 +10,8 @@ verdict to an append-only decision log with the exact numbers that produced it.
 
 Built for the **Long Tail** hackathon, Trading & Financial Markets track (CoinGecko API × Superteam).
 
+**Showcase page:** https://megumiiiiii.github.io/execution-quality-auditor/
+
 ![Audit overview](docs/screenshot-audit.png)
 
 ---
@@ -40,7 +42,7 @@ Requirements: **Node.js ≥ 20** (uses the built-in `fetch`, no npm dependencies
 Pro API key with Onchain access.
 
 ```bash
-git clone <this-repo> && cd trading
+git clone https://github.com/Megumiiiiii/execution-quality-auditor.git && cd execution-quality-auditor
 cp .env.example .env          # then set COINGECKO_API_KEY
 node server.js                # http://127.0.0.1:4180
 ```
