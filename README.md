@@ -11,6 +11,7 @@ verdict to an append-only decision log with the exact numbers that produced it.
 Built for the **Long Tail** hackathon, Trading & Financial Markets track (CoinGecko API × Superteam).
 
 **Showcase page:** https://megumiiiiii.github.io/execution-quality-auditor/
+**Demo video (51s, narrated):** https://megumiiiiii.github.io/execution-quality-auditor/#demo · [file](docs/demo.mp4)
 
 ![Audit overview](docs/screenshot-audit.png)
 
