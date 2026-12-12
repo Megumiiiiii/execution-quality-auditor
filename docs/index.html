@@ -8,6 +8,8 @@
 <meta property="og:title" content="Execution Quality Auditor">
 <meta property="og:description" content="What did your Solana swaps actually cost? Measured, not assumed.">
 <meta property="og:image" content="shot-hero.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
     --ink: #0B0D10; --muted: #5C6672; --line: #E4E7EB; --bg: #F7F8FA;
@@ -23,7 +25,7 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
   nav { border-bottom: 1px solid var(--line); background: #fff; }
   nav .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
-  .mark { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); }
+  .mark { width: 26px; height: 26px; border-radius: 8px; display: block; flex: 0 0 auto; }
   nav b { font-size: 15px; letter-spacing: -.01em; }
   nav .src { margin-left: auto; font-size: 12px; color: var(--muted); }
   header { padding: 64px 0 32px; }
@@ -65,7 +67,7 @@
 </style>
 </head>
 <body>
-<nav><div class="wrap"><div class="mark"></div><b>Execution Quality Auditor</b><span class="src">Solana · CoinGecko Onchain</span></div></nav>
+<nav><div class="wrap"><img class="mark" src="logo.svg" alt="Execution Quality Auditor logo"><b>Execution Quality Auditor</b><span class="src">Solana · CoinGecko Onchain</span></div></nav>
 
 <header class="wrap">
   <div class="eyebrow">Hidden cost audit</div>
